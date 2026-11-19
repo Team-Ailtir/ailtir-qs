@@ -67,8 +67,15 @@ Those are explicit inputs to the platform rather than values the software will i
 ```sh
 uv sync --locked --all-groups
 uv run qsl-platform --version
+uv run qsl-platform sphere-response \
+  --radius-m 2 \
+  --depth-m 10 \
+  --density-contrast-kg-m3 -2000
 uv run pytest
 ```
+
+The sphere command is an analytic exterior reference calculation in a local east-north-down frame.
+Its inputs are explicit synthetic assumptions and its output is not a field prediction.
 
 Python 3.13 is used for development; 3.13 through 3.15 are supported. Local inputs, generated
 results, private plans, and meeting notes remain gitignored.

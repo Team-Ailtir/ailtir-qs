@@ -1,0 +1,97 @@
+"""Analytic gravity reference models in a local east-north-down frame."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from math import isfinite, pi, sqrt
+from typing import Final
+
+GRAVITATIONAL_CONSTANT_M3_KG_S2: Final = 6.67430e-11
+
+
+@dataclass(frozen=True, slots=True)
+class ObservationPoint:
+    """Observation coordinates in metres in a local east-north-down frame."""
+
+    east_m: float
+    north_m: float
+    down_m: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not all(isfinite(value) for value in (self.east_m, self.north_m, self.down_m)):
+            raise ValueError("observation coordinates must be finite SI values")
+
+
+@dataclass(frozen=True, slots=True)
+class SphereDensityContrast:
+    """Uniform spherical density contrast entirely below the reference surface."""
+
+    center_east_m: float
+    center_north_m: float
+    center_down_m: float
+    radius_m: float
+    density_contrast_kg_m3: float
+
+    def __post_init__(self) -> None:
+        values = (
+            self.center_east_m,
+            self.center_north_m,
+            self.center_down_m,
+            self.radius_m,
+            self.density_contrast_kg_m3,
+        )
+        if not all(isfinite(value) for value in values):
+            raise ValueError("sphere parameters must be finite SI values")
+        if self.radius_m <= 0.0:
+            raise ValueError("sphere radius must be positive")
+        if self.center_down_m <= self.radius_m:
+            raise ValueError("the spherical target must lie entirely below the reference surface")
+        if self.density_contrast_kg_m3 == 0.0:
+            raise ValueError("density contrast must be non-zero")
+
+    @property
+    def anomalous_mass_kg(self) -> float:
+        """Return target volume multiplied by its density contrast."""
+
+        return (4.0 / 3.0) * pi * self.radius_m**3 * self.density_contrast_kg_m3
+
+
+@dataclass(frozen=True, slots=True)
+class GravityVector:
+    """Gravity anomaly components in m/s² in a local east-north-down frame."""
+
+    east_m_s2: float
+    north_m_s2: float
+    down_m_s2: float
+
+    @property
+    def magnitude_m_s2(self) -> float:
+        """Return Euclidean anomaly magnitude in m/s²."""
+
+        return sqrt(self.east_m_s2**2 + self.north_m_s2**2 + self.down_m_s2**2)
+
+
+def sphere_gravity_anomaly(
+    target: SphereDensityContrast, observation: ObservationPoint
+) -> GravityVector:
+    """Return the exact exterior anomaly of a uniform spherical density contrast.
+
+    Positive components point east, north, and down. A cavity has a negative density contrast and
+    therefore produces an anomaly directed away from its centre relative to the host medium. The
+    uniform sphere is equivalent to a point anomalous mass only outside the target, so observations
+    on or inside it are refused.
+    """
+
+    east = target.center_east_m - observation.east_m
+    north = target.center_north_m - observation.north_m
+    down = target.center_down_m - observation.down_m
+    distance_squared = east**2 + north**2 + down**2
+    if distance_squared <= target.radius_m**2:
+        raise ValueError("observation must lie outside the spherical target")
+    inverse_distance_cubed = distance_squared ** (-1.5)
+    scale = GRAVITATIONAL_CONSTANT_M3_KG_S2 * target.anomalous_mass_kg
+    return GravityVector(
+        east_m_s2=scale * east * inverse_distance_cubed,
+        north_m_s2=scale * north * inverse_distance_cubed,
+        down_m_s2=scale * down * inverse_distance_cubed,
+    )
