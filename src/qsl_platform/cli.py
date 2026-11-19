@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from collections.abc import Sequence
+from pathlib import Path
 
 from qsl_platform import __version__
 from qsl_platform.physics import ObservationPoint, SphereDensityContrast, sphere_gravity_anomaly
@@ -30,7 +32,35 @@ def build_parser() -> argparse.ArgumentParser:
     sphere.add_argument("--observation-east-m", type=float, default=0.0)
     sphere.add_argument("--observation-north-m", type=float, default=0.0)
     sphere.add_argument("--observation-down-m", type=float, default=0.0)
+    sweep = subparsers.add_parser(
+        "synthetic-study", help="run the conditional synthetic survey-design study"
+    )
+    sweep.add_argument("--code-identity")
+    sweep.add_argument("--realizations", type=int, default=100)
+    sweep.add_argument("--output-root", type=Path, default=Path("outputs/qsl-synthetic"))
     return parser
+
+
+def _verified_git_identity(expected: str | None) -> str:
+    """Return the clean checkout revision and reject an unverified supplied identity."""
+
+    revision = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=normal"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    if dirty:
+        raise RuntimeError("synthetic evidence bundles require a clean Git checkout")
+    if expected is not None and expected != revision:
+        raise RuntimeError("supplied code identity does not match the current Git revision")
+    return revision
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -64,6 +94,32 @@ def main(argv: Sequence[str] | None = None) -> int:
                         "north": anomaly.north_m_s2,
                     },
                     "target_anomalous_mass_kg": target.anomalous_mass_kg,
+                },
+                sort_keys=True,
+            )
+        )
+    elif arguments.command == "synthetic-study":
+        from qsl_platform.studies.design_sweep import (
+            SyntheticSweepPlan,
+            run_synthetic_sweep,
+            write_content_addressed_bundle,
+        )
+
+        plan = SyntheticSweepPlan(
+            code_identity=_verified_git_identity(arguments.code_identity),
+            realizations_per_cell=arguments.realizations,
+        )
+        destination = write_content_addressed_bundle(
+            run_synthetic_sweep(plan), arguments.output_root
+        )
+        print(
+            json.dumps(
+                {
+                    "claim_boundary": "synthetic_conditional_not_qsl_field_evidence",
+                    "bundle_directory": str(destination),
+                    "withheld_prediction_status": (
+                        "not_implemented_requires_conditional_nuisance_posterior"
+                    ),
                 },
                 sort_keys=True,
             )

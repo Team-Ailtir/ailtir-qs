@@ -29,11 +29,19 @@ future model until the sensor architecture establishes that observable.
 
 ## Synthetic design axes
 
+- Reference depth: `10 m`; reference anomalous mass: `-70,000 kg`; sphere radius used only to
+  generate matched-family synthetic observations: `2 m`.
 - Survey half-width relative to reference depth: `2D`.
 - Grid spacing: `D`, `D/2`, and `D/4`, approximately 5×5, 9×9, and 17×17 grids.
 - Centred and off-centre targets.
 - Independent deployments: 1, 3, and 5.
 - Signal-to-noise ratio: 0.5, 1, 2, 5, and 10, where signal is peak absolute anomaly.
+
+The canonical plan gives common offset, deployment offset, and each spatial slope across one
+reference depth a prior standard deviation equal to the white-noise standard deviation. These are
+dimensionless synthetic nuisance assumptions hashed into the plan, not estimates of QSL behavior.
+The model prior is `P(M1)=0.5`, and detection is predeclared as posterior `P(M1) >= 0.95` rather than
+tuned against the same simulations.
 
 Signal-to-noise ratios are dimensionless synthetic assumptions. Absolute QSL noise must not be
 invented. Repeats within one deployment remain correlated technical observations. Dwell time does

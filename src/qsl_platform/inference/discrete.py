@@ -11,7 +11,7 @@ import numpy as np
 import numpy.typing as npt
 
 from qsl_platform.physics import PointAnomalousMass, point_mass_gravity_anomaly
-from qsl_platform.studies import SyntheticObservation
+from qsl_platform.studies.synthetic import SyntheticObservation
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -79,9 +79,13 @@ class PosteriorMarginal:
 
     mean: float
     standard_deviation: float
+    lower_2_5_percent: float
     lower_5_percent: float
+    lower_25_percent: float
     median: float
+    upper_75_percent: float
     upper_95_percent: float
+    upper_97_5_percent: float
     central_90_width_to_prior_span: float | None
 
 
@@ -126,7 +130,18 @@ def _summarize(values: FloatArray, posterior: FloatArray) -> PosteriorMarginal:
     upper = _weighted_quantile(values, posterior, 0.95)
     prior_span = float(np.max(values) - np.min(values))
     width_ratio = None if prior_span == 0.0 else (upper - lower) / prior_span
-    return PosteriorMarginal(mean, sqrt(max(variance, 0.0)), lower, median, upper, width_ratio)
+    return PosteriorMarginal(
+        mean,
+        sqrt(max(variance, 0.0)),
+        _weighted_quantile(values, posterior, 0.025),
+        lower,
+        _weighted_quantile(values, posterior, 0.25),
+        median,
+        _weighted_quantile(values, posterior, 0.75),
+        upper,
+        _weighted_quantile(values, posterior, 0.975),
+        width_ratio,
+    )
 
 
 def _boundary_mask(*parameters: FloatArray) -> npt.NDArray[np.bool_]:

@@ -75,6 +75,9 @@ uv run qsl-platform sphere-response \
   --radius-m 2 \
   --depth-m 10 \
   --density-contrast-kg-m3 -2000
+uv run qsl-platform synthetic-study \
+  --code-identity "$(git rev-parse HEAD)" \
+  --realizations 100
 uv run pytest
 ```
 
@@ -96,6 +99,15 @@ deployment nuisance terms analytically and returns model evidence plus the full 
 posterior. It infers anomalous mass, location, and depth—not separate cavity radius and density,
 which exterior gravity cannot identify without an independent constraint. These are synthetic
 method checks, not claims about QSL field performance.
+
+The synthetic-study command sweeps grid spacing, independent deployments, declared peak
+signal-to-noise ratio, and centred versus off-centre targets. It writes a content-addressed bundle
+under the ignored `outputs/` directory. One hundred realizations per cell is the meeting-study
+configuration; smaller values are for software smoke checks only. Held-out noisy prediction remains
+explicitly unavailable until the inverse engine exposes the conditional nuisance posterior.
+
+The [UCC meeting brief](docs/ucc-meeting-brief.md) maps every partner question to the model component
+it would select or calibrate and defines the bounded calibration pilot this repository is preparing.
 
 Python 3.13 is used for development; 3.13 through 3.15 are supported. Local inputs, generated
 results, private plans, and meeting notes remain gitignored.
