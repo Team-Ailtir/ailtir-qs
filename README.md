@@ -1,56 +1,68 @@
 # Ailtir QS
 
-Auditable decision software for quantum gravity surveys.
+Auditable software for designing and interpreting gravity surveys made with quantum sensors.
 
-Ailtir QS connects target hypotheses, Newtonian forward physics, correlated instrument observations,
-Bayesian inversion, sealed prediction, and survey design. Its job is not merely to produce an
-underground map. It answers three operational questions:
+## The problem
 
-1. Which target classes remain plausible?
-1. What can this survey conditionally exclude?
-1. Which next observation is worth collecting?
+An underground object differs in density from the surrounding ground. That density contrast creates
+a gravitational anomaly:
 
-The immediate use case is a potential collaboration around University College Cork's publicly
-announced Quantum Sensing Laboratory. No UCC partnership or achieved instrument performance is
-claimed.
-
-## Why this exists
-
-A confident inversion can still be physically wrong. Ailtir QS therefore keeps detection,
-localization, parameter uncertainty, prediction, and model discrepancy separate:
-
-```text
-target geometry and density
-        ↓
-Newtonian forward model
-        ↓
-instrument + environment observation model
-        ↓
-measurements → Bayesian inversion → posterior target hypotheses
-        ↑                              ↓
-sealed-result audit ← recommended next observation
+```math
+\Delta \mathbf{g}(\mathbf{x}) = G \int_V \Delta \rho(\mathbf{r})
+\frac{\mathbf{r}-\mathbf{x}}{\lVert \mathbf{r}-\mathbf{x} \rVert^3}\,dV
 ```
 
-The commercial output is a decision record: posterior target map, ambiguity set, conditional
-detection envelope, recommended next measurement, comparator analysis, and complete provenance.
+A sensor samples this field at selected positions. Its output also contains calibration error,
+environmental response, drift, and noise:
 
-## What works now
+```math
+\mathbf{y} = h(\text{target},\ \text{survey},\ \text{instrument})
++ \text{nuisance effects} + \text{noise}
+```
 
-- Exact exterior reference models for a uniform sphere and infinite horizontal cylinder.
-- Seeded survey generation with common background, spatial slopes, deployment drift, and white
-  noise kept distinct.
-- Bayesian `M0` versus `M1` inversion over location, depth, and anomalous mass.
-- Explicit radius-density structural non-identifiability.
-- Full posterior prediction on a sealed spatial line, including model, target, nuisance, deployment,
-  and future measurement uncertainty.
-- Geometry-mismatch testing: cylinder truth evaluated through a point-mass inverse model.
-- Content-addressed scientific bundles and a reproducible UCC meeting package.
+The inverse problem is to infer the target from `y`. It is not generally unique: different target
+geometries and density distributions can produce similar measurements. A confident detection is
+therefore not proof that the assumed geometry is correct.
 
-## Verified synthetic evidence
+Ailtir QS computes:
 
-The current authenticated local studies contain 13,500 matched-model realizations and 1,200
-geometry-stress realizations. They are synthetic and conditional on the declared models—not QSL
-field measurements.
+1. which target hypotheses remain plausible;
+1. what the observations can conditionally exclude;
+1. where another observation would reduce uncertainty most.
+
+## System boundary
+
+| Layer | Input | Output |
+| --- | --- | --- |
+| Forward physics | Target geometry and density contrast | Gravity anomaly at survey positions |
+| Observation model | Anomaly, instrument response, environment | Predicted sensor readings |
+| Inference | Readings and declared uncertainties | Posterior over target hypotheses |
+| Prediction | Posterior and sealed locations | Calibrated predictive intervals |
+| Survey design | Current posterior and operating costs | Recommended next observation |
+| Audit | Real result and complete provenance | Error, coverage, and model-drift record |
+
+The repository implements the forward, observation, inference, prediction, synthetic survey design,
+and audit-record foundations. Real instrument calibration remains a required input.
+
+## Implemented models
+
+- Exact exterior gravity for a uniform sphere.
+- Exact gravity for an infinite horizontal cylinder, used only as a long-tunnel limit.
+- Seeded synthetic acquisition with background, spatial slope, deployment drift, and white noise.
+- Bayesian comparison of no-target `M0` against target-present `M1`.
+- Inference over target position, depth, and anomalous mass.
+- Full posterior prediction on a sealed spatial line.
+- Stress testing with cylinder truth and a point-mass inverse model.
+- Content-addressed result bundles and meeting reports.
+
+Exterior sphere measurements identify anomalous mass—`density contrast × volume`—but do not
+separately identify radius and density without additional information.
+
+## Synthetic results
+
+The authenticated local studies contain 13,500 matched-model realizations and 1,200
+geometry-mismatch realizations. These results are conditional on the simulated models and are not
+measurements of UCC hardware.
 
 | Peak synthetic SNR | Smallest tested useful survey | Minimum detection | Held-out 90% coverage |
 | ---: | ---: | ---: | ---: |
@@ -60,44 +72,52 @@ field measurements.
 | 5 | 75 measurements | 100% | ≥89.1% |
 | 10 | 25 measurements | 100% | ≥91.4% |
 
-The selected cells require at least 95% detection at both target positions and no more than 5%
-synthetic false positives. Zero observed false positives in 100 trials still has an approximate 3.7%
-upper 95% Wilson bound.
+A useful design requires at least 95% detection at both tested target positions and no more than 5%
+false positives.
 
-The most important result is the failure test. At SNR 5, every peak-matched cylinder target is
-detected, while point-mass held-out 90% coverage falls to 33–80% depending on orientation and
-position. Detection confidence therefore does not validate geometry.
+```mermaid
+flowchart LR
+    A[Peak-matched cylinder truth] --> B[Point-mass inversion]
+    B --> C[Target detection: 100%]
+    B --> D[Held-out 90% coverage: 33–80%]
+    C --> E[Anomaly probably exists]
+    D --> F[Assumed geometry is not calibrated]
+```
 
-The source bundles remain ignored local outputs by repository policy:
+At SNR 5, every tested cylinder target is detected, but held-out coverage under the wrong point-mass
+geometry falls to 33–80%. Detection and physical-model validity must therefore be tested separately.
 
-- Matched study: `9e5f1c8bef84a629d9901b72650272499925f91baf17a9cbc6654850849964fb`
-- Geometry stress: `a39619d14109d02fc1b14e1de51e33a96b8e42de898649765e06aa3ca2746254`
+Source bundle identities:
 
-## What UCC needs to establish
+- Matched model: `9e5f1c8bef84a629d9901b72650272499925f91baf17a9cbc6654850849964fb`
+- Geometry mismatch: `a39619d14109d02fc1b14e1de51e33a96b8e42de898649765e06aa3ca2746254`
 
-Public sources do not establish the final observable, achieved sensitivity, transfer calibration,
-bandwidth, Allan deviation, drift, environmental response, operating cadence, or paired
-known-target measurements. These remain typed partner inputs rather than invented constants.
+Generated results remain gitignored by repository policy.
 
-The meeting should resolve:
+## Required calibration data
 
-- Gravimeter, gradiometer, or both; scalar, vector, gradient, or tensor output.
-- Raw SQUID/proof-mass output to SI-unit transfer calibration.
-- Noise spectrum, Allan deviation, sampling, filtering, timing, bandwidth, and settling time.
-- Bias, scale, relocation, tilt, vibration, magnetic, temperature, and pressure response.
-- A known target and matched control with independently established geometry and material state.
-- Raw output, corrections, exclusions, failed acquisitions, and a conventional comparator.
-- The first paid decision and its false-positive, false-negative, movement, and time costs.
-- Rights to measurements, derived parameters, synthetic corpora, trained models, and commercial use.
+A field-calibrated predictor requires:
+
+- the measured observable: acceleration, component, gradient, or tensor;
+- transfer calibration from raw sensor output to SI units;
+- noise spectrum, Allan deviation, bandwidth, filtering, timestamps, and settling time;
+- drift, scale, relocation, tilt, vibration, magnetic, temperature, and pressure response;
+- independently characterized targets and matched controls;
+- independent deployments, raw outputs, corrections, exclusions, and failed acquisitions;
+- conventional measurements for comparison;
+- rights to use measurements, derived parameters, simulations, and trained models.
+
+Until these exist, the software produces conditional synthetic results—not field detection claims,
+certified non-detection, or a reusable calibrated predictor.
 
 See the [instrument contract](docs/instrument-input-contract.md),
 [calibration pilot](docs/calibration-pilot.md), [public-data contract](docs/public-data-contract.md),
 [synthetic study contract](docs/synthetic-study-contract.md), and
 [UCC meeting brief](docs/ucc-meeting-brief.md).
 
-## Run the platform
+## Run
 
-Development uses CPython 3.13 and supports 3.13 through 3.15.
+Development uses CPython 3.13 and supports versions 3.13 through 3.15.
 
 ```sh
 uv sync --locked --all-groups
@@ -115,33 +135,17 @@ uv run ailtir-qs synthetic-study \
 uv run ailtir-qs cylinder-stress \
   --code-identity "$(git rev-parse HEAD)" \
   --realizations 100
-
-uv run ailtir-qs meeting-package \
-  --code-identity "$(git rev-parse HEAD)" \
-  --matched-bundle outputs/ailtir-qs-synthetic/<bundle-hash> \
-  --stress-bundle outputs/ailtir-qs-cylinder-stress/<bundle-hash>
 ```
 
-Scientific commands require a clean Git checkout and bind generated outputs to that revision. Local
-data, generated results, meeting packages, private plans, and downloaded evidence remain gitignored.
-
-## Scientific boundaries
-
-- Exterior gravity identifies anomalous mass, not radius and density separately.
-- An infinite cylinder is a limiting long-tunnel geometry, not a finite-tunnel field claim.
-- Public magnetic, electromagnetic, terrain, geology, and borehole data are priors or covariates—not
-  QSL gravimeter calibration measurements.
-- A synthetic detection floor is not a field guarantee or certified non-detection.
-- A simulation-trained surrogate learns the simulator until paired field measurements calibrate it.
+Scientific commands require a clean Git checkout and bind outputs to its revision.
 
 ## Repository
 
 ```text
-src/ailtir_qs/               Physics, inference, studies, and reporting
-docs/                        Current scientific and pilot contracts
-tests/                       Public-behaviour and numerical-conformance tests
-.github/workflows/           Locked CI, package, and container gates
+src/ailtir_qs/       Physics, inference, studies, and reporting
+docs/                Scientific and calibration contracts
+tests/               Behaviour and numerical-conformance tests
+.github/workflows/   CI, package, and container gates
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for the complete development and
-scientific-integrity contract.
+No UCC partnership or achieved instrument performance is claimed.
