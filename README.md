@@ -84,5 +84,10 @@ The reference physics layer also includes an exact infinite-horizontal-cylinder 
 straight tunnel hypotheses. It reports anomalous line mass rather than inventing a finite total mass
 and must not be used near tunnel endpoints.
 
+The synthetic study layer constructs registered surface grids and seeded `M0`/`M1` observations.
+Independent deployments and technical repeats retain separate identities, and shared deployment
+offsets are not mistaken for independent white-noise samples. Signal-to-noise inputs remain
+dimensionless synthetic assumptions until UCC supplies measured noise and integration-time data.
+
 Python 3.13 is used for development; 3.13 through 3.15 are supported. Local inputs, generated
 results, private plans, and meeting notes remain gitignored.
