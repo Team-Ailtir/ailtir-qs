@@ -38,6 +38,12 @@ def build_parser() -> argparse.ArgumentParser:
     sweep.add_argument("--code-identity")
     sweep.add_argument("--realizations", type=int, default=100)
     sweep.add_argument("--output-root", type=Path, default=Path("outputs/qsl-synthetic"))
+    stress = subparsers.add_parser(
+        "cylinder-stress", help="run the infinite-cylinder model-discrepancy stress study"
+    )
+    stress.add_argument("--code-identity")
+    stress.add_argument("--realizations", type=int, default=100)
+    stress.add_argument("--output-root", type=Path, default=Path("outputs/qsl-cylinder-stress"))
     return parser
 
 
@@ -105,21 +111,45 @@ def main(argv: Sequence[str] | None = None) -> int:
             write_content_addressed_bundle,
         )
 
-        plan = SyntheticSweepPlan(
+        sweep_plan = SyntheticSweepPlan(
             code_identity=_verified_git_identity(arguments.code_identity),
             realizations_per_cell=arguments.realizations,
         )
         destination = write_content_addressed_bundle(
-            run_synthetic_sweep(plan), arguments.output_root
+            run_synthetic_sweep(sweep_plan), arguments.output_root
         )
         print(
             json.dumps(
                 {
                     "claim_boundary": "synthetic_conditional_not_qsl_field_evidence",
                     "bundle_directory": str(destination),
-                    "withheld_prediction_status": (
-                        "not_implemented_requires_conditional_nuisance_posterior"
-                    ),
+                    "withheld_prediction_status": "implemented_complete_maximum_north_line",
+                },
+                sort_keys=True,
+            )
+        )
+    elif arguments.command == "cylinder-stress":
+        from qsl_platform.studies.design_sweep import SyntheticSweepPlan
+        from qsl_platform.studies.model_discrepancy import (
+            CylinderStressPlan,
+            run_cylinder_stress,
+            write_cylinder_stress_bundle,
+        )
+
+        code_identity = _verified_git_identity(arguments.code_identity)
+        stress_plan = CylinderStressPlan(
+            matched_plan=SyntheticSweepPlan(code_identity=code_identity),
+            realizations_per_cell=arguments.realizations,
+        )
+        destination = write_cylinder_stress_bundle(
+            run_cylinder_stress(stress_plan), arguments.output_root
+        )
+        print(
+            json.dumps(
+                {
+                    "bundle_directory": str(destination),
+                    "claim_boundary": "synthetic_conditional_not_finite_tunnel_field_evidence",
+                    "study_lane": "synthetic_model_discrepancy_stress",
                 },
                 sort_keys=True,
             )

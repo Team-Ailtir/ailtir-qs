@@ -59,8 +59,10 @@ observation = target_response
             + declared Gaussian white noise
 ```
 
-A stress lane generates observations from a different target family and fits the spherical model.
-This exposes model discrepancy instead of hiding it inside measurement noise.
+The model-discrepancy lane generates observations from an exact infinite horizontal cylinder and
+fits the point-anomalous-mass model. Cylinder radius is chosen so its analytical centreline peak
+matches the reference point-mass peak. This exposes geometry discrepancy without confounding it with
+trivial signal amplitude. It is an infinite-axis limiting case, not a finite-tunnel approximation.
 
 ## Posterior and diagnostics
 
@@ -76,8 +78,11 @@ mass with stable log-likelihood normalization. It records:
 - `M1` versus `M0` evidence, false-positive rate, and grid-refinement stability.
 - Plan, model, seed, code, and synthetic-assumption identity.
 
-Simulation-based calibration draws truths from the declared prior. Detection and interval coverage
-receive binomial uncertainty rather than being reported as exact rates.
+The current matched-family study repeats fixed, declared reference truths; it is not a full
+simulation-based-calibration draw from the prior. Detection and parameter-interval coverage receive
+binomial uncertainty rather than being reported as exact rates. Held-out observation coverage is
+averaged across independent realizations with Monte Carlo standard error because points sharing a
+deployment are correlated and are not independent binomial trials.
 
 ## Conditional detection envelope
 

@@ -9,7 +9,7 @@ from itertools import pairwise
 from math import isfinite, pi, sqrt
 from pathlib import Path
 from random import Random
-from statistics import fmean
+from statistics import fmean, stdev
 from typing import Literal
 
 from qsl_platform.inference import (
@@ -18,9 +18,15 @@ from qsl_platform.inference import (
     GaussianNuisancePrior,
     InversionAssumptions,
     PosteriorMarginal,
+    PredictiveScore,
     invert_point_anomalous_mass,
+    predict_point_anomalous_mass,
+    prediction_requests,
+    score_posterior_predictive,
+    split_maximum_north_line,
 )
 from qsl_platform.physics import PointAnomalousMass, SphereDensityContrast
+from qsl_platform.studies.bundles import write_content_addressed_payload
 from qsl_platform.studies.synthetic import (
     GridSurveyDesign,
     SyntheticNoiseModel,
@@ -169,6 +175,7 @@ class SweepRealization:
     marginal_coverage: tuple[MarginalCoverage, ...]
     boundary_probability: float
     effective_state_count: float
+    held_out_predictive_score: PredictiveScore
     provenance: str = PROVENANCE
     truth_model_family: str = ""
     inversion_model_family: str = "newtonian_negative_point_anomalous_mass"
@@ -188,6 +195,7 @@ class SweepAggregate:
     mean_absolute_depth_error_m: float | None
     mean_absolute_mass_relative_error: float | None
     marginal_coverage: tuple[CoverageAggregate, ...]
+    held_out_predictive: PredictiveAggregate
     provenance: str = PROVENANCE
 
 
@@ -213,6 +221,24 @@ class CoverageAggregate:
 
 
 @dataclass(frozen=True, slots=True)
+class PredictiveAggregate:
+    """Mean held-out metrics and Monte Carlo uncertainty across independent realizations."""
+
+    mean_root_mean_squared_error_m_s2: float
+    standard_error_root_mean_squared_error_m_s2: float
+    mean_standardized_residual_root_mean_square: float
+    mean_coverage_fraction_50: float
+    standard_error_coverage_fraction_50: float
+    mean_coverage_fraction_90: float
+    standard_error_coverage_fraction_90: float
+    mean_coverage_fraction_95: float
+    standard_error_coverage_fraction_95: float
+    mean_interval_width_50_m_s2: float
+    mean_interval_width_90_m_s2: float
+    mean_interval_width_95_m_s2: float
+
+
+@dataclass(frozen=True, slots=True)
 class SyntheticSweepBundle:
     """Machine-readable plan, realization results, and aggregates."""
 
@@ -221,7 +247,7 @@ class SyntheticSweepBundle:
     aggregates: tuple[SweepAggregate, ...]
     claim_boundary: str = PROVENANCE
     radius_density_identifiability: str = "structurally_non_identifiable"
-    withheld_prediction_status: str = "not_implemented_requires_conditional_nuisance_posterior"
+    withheld_prediction_status: str = "implemented_complete_maximum_north_line"
 
 
 def expand_sweep_cells(plan: SyntheticSweepPlan) -> tuple[SweepCell, ...]:
@@ -311,6 +337,12 @@ def wilson_interval_95(successes: int, trials: int) -> tuple[float, float]:
 
 def _covered(value: float, lower: float, upper: float) -> bool:
     return lower <= value <= upper
+
+
+def _mean_and_standard_error(values: list[float]) -> tuple[float, float]:
+    if not values:
+        raise ValueError("Monte Carlo summary requires at least one realization")
+    return fmean(values), 0.0 if len(values) == 1 else stdev(values) / sqrt(len(values))
 
 
 def _marginal_coverages(
@@ -422,6 +454,14 @@ def run_synthetic_sweep(plan: SyntheticSweepPlan) -> SyntheticSweepBundle:
                 for row in generated
             )
             result = invert_point_anomalous_mass(observations, prior, assumptions)
+            training, held_out = split_maximum_north_line(observations)
+            held_out_prediction = predict_point_anomalous_mass(
+                training,
+                prediction_requests(held_out),
+                prior,
+                assumptions,
+            )
+            held_out_score = score_posterior_predictive(held_out_prediction, held_out)
             horizontal_error = depth_error = mass_error = None
             coverage: tuple[MarginalCoverage, ...] = ()
             if target is not None:
@@ -454,6 +494,7 @@ def run_synthetic_sweep(plan: SyntheticSweepPlan) -> SyntheticSweepBundle:
                     coverage,
                     result.boundary_probability,
                     result.effective_state_count,
+                    held_out_score,
                     truth_model_family=(
                         "no_target_background_and_noise"
                         if target is None
@@ -501,6 +542,33 @@ def run_synthetic_sweep(plan: SyntheticSweepPlan) -> SyntheticSweepBundle:
                             coverage_upper,
                         )
                     )
+        predictive_scores = [row.held_out_predictive_score for row in selected]
+        rmse_mean, rmse_standard_error = _mean_and_standard_error(
+            [score.root_mean_squared_error_m_s2 for score in predictive_scores]
+        )
+        coverage_50_mean, coverage_50_standard_error = _mean_and_standard_error(
+            [score.coverage_fraction_50 for score in predictive_scores]
+        )
+        coverage_90_mean, coverage_90_standard_error = _mean_and_standard_error(
+            [score.coverage_fraction_90 for score in predictive_scores]
+        )
+        coverage_95_mean, coverage_95_standard_error = _mean_and_standard_error(
+            [score.coverage_fraction_95 for score in predictive_scores]
+        )
+        predictive_aggregate = PredictiveAggregate(
+            rmse_mean,
+            rmse_standard_error,
+            fmean(score.standardized_residual_root_mean_square for score in predictive_scores),
+            coverage_50_mean,
+            coverage_50_standard_error,
+            coverage_90_mean,
+            coverage_90_standard_error,
+            coverage_95_mean,
+            coverage_95_standard_error,
+            fmean(score.mean_interval_width_50_m_s2 for score in predictive_scores),
+            fmean(score.mean_interval_width_90_m_s2 for score in predictive_scores),
+            fmean(score.mean_interval_width_95_m_s2 for score in predictive_scores),
+        )
         aggregates.append(
             SweepAggregate(
                 cell,
@@ -513,6 +581,7 @@ def run_synthetic_sweep(plan: SyntheticSweepPlan) -> SyntheticSweepBundle:
                 fmean(depth_errors) if depth_errors else None,
                 fmean(mass_errors) if mass_errors else None,
                 tuple(coverage_summaries),
+                predictive_aggregate,
             )
         )
     return SyntheticSweepBundle(plan, tuple(rows), tuple(aggregates))
@@ -521,18 +590,4 @@ def run_synthetic_sweep(plan: SyntheticSweepPlan) -> SyntheticSweepBundle:
 def write_content_addressed_bundle(bundle: SyntheticSweepBundle, output_root: Path) -> Path:
     """Write canonical JSON under its SHA-256 identity and return the bundle directory."""
 
-    canonical = json.dumps(asdict(bundle), sort_keys=True, separators=(",", ":"), allow_nan=False)
-    bundle_hash = hashlib.sha256(canonical.encode()).hexdigest()
-    destination = output_root / bundle_hash
-    destination.mkdir(parents=True, exist_ok=True)
-    bundle_path = destination / "bundle.json"
-    bundle_path.write_text(canonical + "\n", encoding="utf-8")
-    manifest = {
-        "bundle_sha256": bundle_hash,
-        "claim_boundary": PROVENANCE,
-        "members": {"bundle.json": hashlib.sha256(bundle_path.read_bytes()).hexdigest()},
-    }
-    (destination / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    return destination
+    return write_content_addressed_payload(asdict(bundle), output_root, PROVENANCE)

@@ -48,6 +48,10 @@ inversion, survey design, and eventually prospective decisions.
   claiming radius and density contrast unless an independent observation constrains one of them.
 - Preserve independent deployments, field points, and technical repeats as distinct identities.
   Technical repeats do not create independent site or target evidence.
+- Withhold complete spatial acquisition families across every deployment and repeat. Prediction
+  requests must not carry held-out outcomes into fitting or prediction.
+- A model-discrepancy truth family cannot inherit parameter-coverage claims from the fitted family.
+  In particular, an infinite cylinder has line mass, not a finite total anomalous mass.
 - A detection envelope is conditional on instrument, environment, survey geometry, target class,
   and noise assumptions. It is not a field guarantee or certified exclusion.
 - Do not train or advertise a predictor until paired measurements and independently established

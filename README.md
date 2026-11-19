@@ -78,6 +78,9 @@ uv run qsl-platform sphere-response \
 uv run qsl-platform synthetic-study \
   --code-identity "$(git rev-parse HEAD)" \
   --realizations 100
+uv run qsl-platform cylinder-stress \
+  --code-identity "$(git rev-parse HEAD)" \
+  --realizations 100
 uv run pytest
 ```
 
@@ -103,8 +106,16 @@ method checks, not claims about QSL field performance.
 The synthetic-study command sweeps grid spacing, independent deployments, declared peak
 signal-to-noise ratio, and centred versus off-centre targets. It writes a content-addressed bundle
 under the ignored `outputs/` directory. One hundred realizations per cell is the meeting-study
-configuration; smaller values are for software smoke checks only. Held-out noisy prediction remains
-explicitly unavailable until the inverse engine exposes the conditional nuisance posterior.
+configuration; smaller values are for software smoke checks only. Held-out noisy prediction on a
+complete spatial line is generated from the full `M0`/`M1`, target-state, background, shared
+deployment, and future-white-noise posterior mixture. Held-out outcomes are unavailable to the
+prediction API until scoring.
+
+The cylinder-stress command deliberately generates data from an infinite horizontal cylinder and
+fits the point-mass inverse model. Its peak signal is matched to the reference sphere so failures
+reflect geometry mismatch rather than trivial amplitude mismatch. It reports line mass only, never
+invented cylinder total mass or point-parameter coverage, and is not a finite-tunnel performance
+claim.
 
 The [UCC meeting brief](docs/ucc-meeting-brief.md) maps every partner question to the model component
 it would select or calibrate and defines the bounded calibration pilot this repository is preparing.
