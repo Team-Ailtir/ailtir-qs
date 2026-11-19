@@ -8,10 +8,30 @@ from qsl_platform.physics.gravity import (
     GRAVITATIONAL_CONSTANT_M3_KG_S2,
     HorizontalCylinderDensityContrast,
     ObservationPoint,
+    PointAnomalousMass,
     SphereDensityContrast,
     horizontal_cylinder_gravity_anomaly,
+    point_mass_gravity_anomaly,
     sphere_gravity_anomaly,
 )
+
+
+def test_point_mass_matches_sphere_exterior_response() -> None:
+    sphere = SphereDensityContrast(2.0, -1.0, 10.0, 2.0, -2_000.0)
+    point_mass = PointAnomalousMass(2.0, -1.0, 10.0, sphere.anomalous_mass_kg)
+    observation = ObservationPoint(-3.0, 4.0)
+
+    expected = sphere_gravity_anomaly(sphere, observation)
+    actual = point_mass_gravity_anomaly(point_mass, observation)
+
+    assert actual.east_m_s2 == pytest.approx(expected.east_m_s2)
+    assert actual.north_m_s2 == pytest.approx(expected.north_m_s2)
+    assert actual.down_m_s2 == pytest.approx(expected.down_m_s2)
+
+
+def test_point_mass_refuses_invalid_reference_geometry() -> None:
+    with pytest.raises(ValueError, match="below the reference surface"):
+        PointAnomalousMass(0.0, 0.0, 0.0, -1.0)
 
 
 def test_sphere_centreline_matches_exterior_point_mass_solution() -> None:

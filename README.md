@@ -90,5 +90,12 @@ Independent deployments and technical repeats retain separate identities, and sh
 offsets are not mistaken for independent white-noise samples. Signal-to-noise inputs remain
 dimensionless synthetic assumptions until UCC supplies measured noise and integration-time data.
 
+The first inverse model compares `M0` (no target) with `M1` (one negative point anomalous mass) on
+an explicit discrete prior. It integrates declared Gaussian common-offset, spatial-background, and
+deployment nuisance terms analytically and returns model evidence plus the full conditional target
+posterior. It infers anomalous mass, location, and depth—not separate cavity radius and density,
+which exterior gravity cannot identify without an independent constraint. These are synthetic
+method checks, not claims about QSL field performance.
+
 Python 3.13 is used for development; 3.13 through 3.15 are supported. Local inputs, generated
 results, private plans, and meeting notes remain gitignored.

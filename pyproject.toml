@@ -17,7 +17,9 @@ classifiers = [
   "Programming Language :: Python :: 3.15",
   "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+  "numpy>=2.3",
+]
 scripts.qsl-platform = "qsl_platform.cli:main"
 
 [dependency-groups]

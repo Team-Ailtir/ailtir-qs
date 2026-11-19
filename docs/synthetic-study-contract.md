@@ -15,8 +15,9 @@ anomalous_mass = (4 / 3) × pi × radius³ × density_contrast
 
 Exterior gravity identifies anomalous mass, not radius and density contrast separately. The first
 inversion therefore estimates east, north, depth, and anomalous mass plus background nuisance terms.
-It must emit the complete radius-density ambiguity family unless an independent density prior is
-supplied.
+It reports this structural non-identifiability explicitly. A radius-density ambiguity family may be
+generated only after a declared density range or independent density prior is supplied; the current
+engine does not invent one.
 
 ## Competing hypotheses
 

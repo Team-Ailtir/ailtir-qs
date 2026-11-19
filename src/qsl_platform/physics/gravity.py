@@ -57,6 +57,30 @@ class SphereDensityContrast:
 
 
 @dataclass(frozen=True, slots=True)
+class PointAnomalousMass:
+    """Subsurface point anomalous mass in a local east-north-down frame."""
+
+    center_east_m: float
+    center_north_m: float
+    center_down_m: float
+    anomalous_mass_kg: float
+
+    def __post_init__(self) -> None:
+        values = (
+            self.center_east_m,
+            self.center_north_m,
+            self.center_down_m,
+            self.anomalous_mass_kg,
+        )
+        if not all(isfinite(value) for value in values):
+            raise ValueError("point-anomalous-mass parameters must be finite SI values")
+        if self.center_down_m <= 0.0:
+            raise ValueError("point anomalous mass must lie below the reference surface")
+        if self.anomalous_mass_kg == 0.0:
+            raise ValueError("point anomalous mass must be non-zero")
+
+
+@dataclass(frozen=True, slots=True)
 class HorizontalCylinderDensityContrast:
     """Uniform infinite horizontal cylinder entirely below the reference surface."""
 
@@ -129,6 +153,26 @@ def sphere_gravity_anomaly(
     distance_squared = east**2 + north**2 + down**2
     if distance_squared <= target.radius_m**2:
         raise ValueError("observation must lie outside the spherical target")
+    inverse_distance_cubed = distance_squared ** (-1.5)
+    scale = GRAVITATIONAL_CONSTANT_M3_KG_S2 * target.anomalous_mass_kg
+    return GravityVector(
+        east_m_s2=scale * east * inverse_distance_cubed,
+        north_m_s2=scale * north * inverse_distance_cubed,
+        down_m_s2=scale * down * inverse_distance_cubed,
+    )
+
+
+def point_mass_gravity_anomaly(
+    target: PointAnomalousMass, observation: ObservationPoint
+) -> GravityVector:
+    """Return the Newtonian anomaly of a subsurface point anomalous mass."""
+
+    east = target.center_east_m - observation.east_m
+    north = target.center_north_m - observation.north_m
+    down = target.center_down_m - observation.down_m
+    distance_squared = east**2 + north**2 + down**2
+    if distance_squared == 0.0:
+        raise ValueError("observation cannot coincide with the point anomalous mass")
     inverse_distance_cubed = distance_squared ** (-1.5)
     scale = GRAVITATIONAL_CONSTANT_M3_KG_S2 * target.anomalous_mass_kg
     return GravityVector(
