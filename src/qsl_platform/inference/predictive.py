@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import erf, isfinite, sqrt
+from math import isfinite, sqrt
 from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
+from scipy.special import ndtr
 
 from qsl_platform.inference.discrete import (
     DiscreteInversionResult,
@@ -174,10 +175,6 @@ def _nuisance_matrices(
     )
 
 
-def _normal_cdf(value: float) -> float:
-    return 0.5 * (1.0 + erf(value / sqrt(2.0)))
-
-
 def _mixture_quantile(
     probability: float, means: FloatArray, weights: FloatArray, standard_deviation: float
 ) -> float:
@@ -185,10 +182,7 @@ def _mixture_quantile(
     upper = float(np.max(means)) + 12.0 * standard_deviation
     for _ in range(80):
         midpoint = (lower + upper) / 2.0
-        cdf = sum(
-            float(weight) * _normal_cdf((midpoint - float(mean)) / standard_deviation)
-            for mean, weight in zip(means, weights, strict=True)
-        )
+        cdf = float(np.dot(weights, ndtr((midpoint - means) / standard_deviation)))
         if cdf < probability:
             lower = midpoint
         else:

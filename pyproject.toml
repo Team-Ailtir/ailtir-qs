@@ -19,6 +19,7 @@ classifiers = [
 ]
 dependencies = [
   "numpy>=2.3",
+  "scipy>=1.16",
 ]
 scripts.qsl-platform = "qsl_platform.cli:main"
 
@@ -32,6 +33,7 @@ dev = [
   "pytest>=8.4",
   "pytest-cov>=7",
   "ruff>=0.14",
+  "scipy-stubs>=1.16",
   "yamllint>=1.37",
 ]
 
