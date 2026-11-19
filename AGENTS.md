@@ -44,6 +44,10 @@ inversion, survey design, and eventually prospective decisions.
 - A public known site is retrospective evidence, not prospective evaluation.
 - Report non-identifiability and model discrepancy explicitly. A narrow posterior under an
   incomplete model is not calibrated certainty.
+- For exterior observations of a uniform sphere, infer anomalous mass rather than separately
+  claiming radius and density contrast unless an independent observation constrains one of them.
+- Preserve independent deployments, field points, and technical repeats as distinct identities.
+  Technical repeats do not create independent site or target evidence.
 - A detection envelope is conditional on instrument, environment, survey geometry, target class,
   and noise assumptions. It is not a field guarantee or certified exclusion.
 - Do not train or advertise a predictor until paired measurements and independently established
