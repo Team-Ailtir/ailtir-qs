@@ -57,6 +57,47 @@ class SphereDensityContrast:
 
 
 @dataclass(frozen=True, slots=True)
+class HorizontalCylinderDensityContrast:
+    """Uniform infinite horizontal cylinder entirely below the reference surface."""
+
+    center_east_m: float
+    center_north_m: float
+    center_down_m: float
+    radius_m: float
+    axis_east: float
+    axis_north: float
+    density_contrast_kg_m3: float
+
+    def __post_init__(self) -> None:
+        values = (
+            self.center_east_m,
+            self.center_north_m,
+            self.center_down_m,
+            self.radius_m,
+            self.axis_east,
+            self.axis_north,
+            self.density_contrast_kg_m3,
+        )
+        if not all(isfinite(value) for value in values):
+            raise ValueError("horizontal-cylinder parameters must be finite SI values")
+        if self.radius_m <= 0.0:
+            raise ValueError("horizontal-cylinder radius must be positive")
+        if self.center_down_m <= self.radius_m:
+            raise ValueError("the cylindrical target must lie entirely below the reference surface")
+        axis_norm = sqrt(self.axis_east**2 + self.axis_north**2)
+        if not 1.0 - 1e-12 <= axis_norm <= 1.0 + 1e-12:
+            raise ValueError("horizontal-cylinder axis must be a unit vector")
+        if self.density_contrast_kg_m3 == 0.0:
+            raise ValueError("density contrast must be non-zero")
+
+    @property
+    def anomalous_line_mass_kg_m(self) -> float:
+        """Return cross-sectional area multiplied by density contrast."""
+
+        return pi * self.radius_m**2 * self.density_contrast_kg_m3
+
+
+@dataclass(frozen=True, slots=True)
 class GravityVector:
     """Gravity anomaly components in m/s² in a local east-north-down frame."""
 
@@ -94,4 +135,32 @@ def sphere_gravity_anomaly(
         east_m_s2=scale * east * inverse_distance_cubed,
         north_m_s2=scale * north * inverse_distance_cubed,
         down_m_s2=scale * down * inverse_distance_cubed,
+    )
+
+
+def horizontal_cylinder_gravity_anomaly(
+    target: HorizontalCylinderDensityContrast, observation: ObservationPoint
+) -> GravityVector:
+    """Return the exact anomaly of an infinite uniform horizontal cylinder.
+
+    The model is translationally invariant along the declared horizontal unit axis. Positive
+    components point east, north, and down. It is a reference model for a long straight tunnel only
+    when end effects are negligible; it is not a finite-tunnel approximation near an endpoint.
+    Observations on or inside the cylinder are refused.
+    """
+
+    displacement_east = target.center_east_m - observation.east_m
+    displacement_north = target.center_north_m - observation.north_m
+    displacement_down = target.center_down_m - observation.down_m
+    along_axis = displacement_east * target.axis_east + displacement_north * target.axis_north
+    radial_east = displacement_east - along_axis * target.axis_east
+    radial_north = displacement_north - along_axis * target.axis_north
+    radial_squared = radial_east**2 + radial_north**2 + displacement_down**2
+    if radial_squared <= target.radius_m**2:
+        raise ValueError("observation must lie outside the horizontal cylindrical target")
+    scale = 2.0 * GRAVITATIONAL_CONSTANT_M3_KG_S2 * target.anomalous_line_mass_kg_m / radial_squared
+    return GravityVector(
+        east_m_s2=scale * radial_east,
+        north_m_s2=scale * radial_north,
+        down_m_s2=scale * displacement_down,
     )

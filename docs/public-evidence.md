@@ -38,3 +38,5 @@
   <https://doi.org/10.1016/j.jappgeo.2017.09.018>
 - Stray et al., field gravity cartography demonstration:
   <https://doi.org/10.1038/s41586-021-04315-3>
+- CODATA 2022 gravitational constant used by the reference forward models:
+  <https://physics.nist.gov/cgi-bin/cuu/Value?bg>

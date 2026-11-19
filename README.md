@@ -50,7 +50,10 @@ subsurface targets.
 
 Those are explicit inputs to the platform rather than values the software will invent. See the
 [instrument input contract](docs/instrument-input-contract.md) and
-[calibration pilot](docs/calibration-pilot.md).
+[calibration pilot](docs/calibration-pilot.md). The
+[public data contract](docs/public-data-contract.md) separates candidate sites and covariates from
+calibration evidence, while the [synthetic study contract](docs/synthetic-study-contract.md) freezes
+the first inversion and detection-envelope question.
 
 ## Build order
 
@@ -76,6 +79,10 @@ uv run pytest
 
 The sphere command is an analytic exterior reference calculation in a local east-north-down frame.
 Its inputs are explicit synthetic assumptions and its output is not a field prediction.
+
+The reference physics layer also includes an exact infinite-horizontal-cylinder anomaly for long,
+straight tunnel hypotheses. It reports anomalous line mass rather than inventing a finite total mass
+and must not be used near tunnel endpoints.
 
 Python 3.13 is used for development; 3.13 through 3.15 are supported. Local inputs, generated
 results, private plans, and meeting notes remain gitignored.

@@ -1,0 +1,87 @@
+# Synthetic study contract
+
+## Question
+
+Given surface measurements of downward gravity anomaly, can the system detect and localize one
+cavity-like anomalous mass, and what remains fundamentally unknowable?
+
+## Structural identifiability
+
+For the exterior uniform-sphere model,
+
+```text
+anomalous_mass = (4 / 3) × pi × radius³ × density_contrast
+```
+
+Exterior gravity identifies anomalous mass, not radius and density contrast separately. The first
+inversion therefore estimates east, north, depth, and anomalous mass plus background nuisance terms.
+It must emit the complete radius-density ambiguity family unless an independent density prior is
+supplied.
+
+## Competing hypotheses
+
+- `M0`: no cavity; spatial background and deployment nuisance terms only.
+- `M1`: one negative spherical anomalous mass plus the same nuisance model.
+
+The initial observable is downward gravity anomaly in m/s². Gravity gradients remain a separate
+future model until the sensor architecture establishes that observable.
+
+## Synthetic design axes
+
+- Survey half-width relative to reference depth: `2D`.
+- Grid spacing: `D`, `D/2`, and `D/4`, approximately 5×5, 9×9, and 17×17 grids.
+- Centred and off-centre targets.
+- Independent deployments: 1, 3, and 5.
+- Signal-to-noise ratio: 0.5, 1, 2, 5, and 10, where signal is peak absolute anomaly.
+
+Signal-to-noise ratios are dimensionless synthetic assumptions. Absolute QSL noise must not be
+invented. Repeats within one deployment remain correlated technical observations. Dwell time does
+not imply square-root noise reduction until an empirical noise-versus-integration-time or Allan
+deviation curve is supplied.
+
+## Initial likelihood
+
+```text
+observation = target_response
+            + common_offset
+            + east_background_slope
+            + north_background_slope
+            + deployment_offset
+            + declared Gaussian white noise
+```
+
+A stress lane generates observations from a different target family and fits the spherical model.
+This exposes model discrepancy instead of hiding it inside measurement noise.
+
+## Posterior and diagnostics
+
+The first engine uses a deterministic discrete posterior over east, north, depth, and anomalous
+mass with stable log-likelihood normalization. It records:
+
+- Normalized posterior, marginal intervals, parameter correlations, and multimodality.
+- Posterior predictive values at withheld complete lines or an outer spatial ring.
+- Bias and RMSE for location, depth, and anomalous mass.
+- Posterior-width to prior-width ratio and boundary mass.
+- Coverage of 50%, 90%, and 95% intervals.
+- Depth-mass correlation and radius-density non-identifiability status.
+- `M1` versus `M0` evidence, false-positive rate, and grid-refinement stability.
+- Plan, model, seed, code, and synthetic-assumption identity.
+
+Simulation-based calibration draws truths from the declared prior. Detection and interval coverage
+receive binomial uncertainty rather than being reported as exact rates.
+
+## Conditional detection envelope
+
+Each design reports sensitivity at a declared false-positive rate, localization error, interval and
+withheld-prediction coverage, ambiguity status, measurement count, and deployment count. Any success
+policy is an illustrative synthetic benchmark—not a commercial or field guarantee.
+
+## Survey-design boundary
+
+The future planner chooses the next feasible location and whether it is an independent deployment or
+technical repeat. Dwell time becomes an action only after empirical noise-time calibration. Utility
+is expected reduction in a predeclared customer decision loss minus time and movement cost.
+
+Fixed-grid, random-location, posterior-variance, and dense-grid reference policies are required
+before any learned policy. RL remains deferred until the observation oracle is calibrated and real
+field results can audit oracle drift and proposal outcomes.

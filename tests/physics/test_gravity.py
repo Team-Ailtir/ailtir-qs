@@ -6,8 +6,10 @@ import pytest
 
 from qsl_platform.physics.gravity import (
     GRAVITATIONAL_CONSTANT_M3_KG_S2,
+    HorizontalCylinderDensityContrast,
     ObservationPoint,
     SphereDensityContrast,
+    horizontal_cylinder_gravity_anomaly,
     sphere_gravity_anomaly,
 )
 
@@ -36,6 +38,10 @@ def test_cavity_has_negative_centreline_anomaly_and_inverse_square_decay() -> No
 
 
 def test_model_refuses_invalid_target_or_interior_observation() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        ObservationPoint(float("nan"), 0.0)
+    with pytest.raises(ValueError, match="radius"):
+        SphereDensityContrast(0.0, 0.0, 10.0, 0.0, -2_000.0)
     with pytest.raises(ValueError, match="entirely below"):
         SphereDensityContrast(0.0, 0.0, 2.0, 2.0, -2_000.0)
     with pytest.raises(ValueError, match="non-zero"):
@@ -43,3 +49,59 @@ def test_model_refuses_invalid_target_or_interior_observation() -> None:
     target = SphereDensityContrast(0.0, 0.0, 10.0, 2.0, -2_000.0)
     with pytest.raises(ValueError, match="outside"):
         sphere_gravity_anomaly(target, ObservationPoint(0.0, 0.0, 10.0))
+
+
+def test_infinite_horizontal_cylinder_has_expected_peak_and_half_width() -> None:
+    target = HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 2.0, 1.0, 0.0, -2_000.0)
+
+    centre = horizontal_cylinder_gravity_anomaly(target, ObservationPoint(0.0, 0.0))
+    half_width = horizontal_cylinder_gravity_anomaly(target, ObservationPoint(0.0, 10.0))
+
+    expected_peak = (
+        2.0
+        * pi
+        * GRAVITATIONAL_CONSTANT_M3_KG_S2
+        * target.density_contrast_kg_m3
+        * target.radius_m**2
+        / target.center_down_m
+    )
+    assert centre.down_m_s2 == pytest.approx(expected_peak)
+    assert half_width.down_m_s2 == pytest.approx(expected_peak / 2.0)
+
+
+def test_infinite_horizontal_cylinder_is_invariant_along_axis() -> None:
+    target = HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 2.0, 1.0, 0.0, 1_000.0)
+
+    origin = horizontal_cylinder_gravity_anomaly(target, ObservationPoint(0.0, 3.0))
+    along_axis = horizontal_cylinder_gravity_anomaly(target, ObservationPoint(100.0, 3.0))
+
+    assert along_axis == pytest.approx(origin)
+
+
+def test_horizontal_cylinder_vector_rotates_with_axis() -> None:
+    east_axis = HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 2.0, 1.0, 0.0, 1_000.0)
+    north_axis = HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 2.0, 0.0, 1.0, 1_000.0)
+
+    east_axis_result = horizontal_cylinder_gravity_anomaly(east_axis, ObservationPoint(0.0, -3.0))
+    north_axis_result = horizontal_cylinder_gravity_anomaly(north_axis, ObservationPoint(-3.0, 0.0))
+
+    assert east_axis_result.north_m_s2 == pytest.approx(north_axis_result.east_m_s2)
+    assert east_axis_result.down_m_s2 == pytest.approx(north_axis_result.down_m_s2)
+    assert east_axis_result.east_m_s2 == pytest.approx(0.0)
+    assert north_axis_result.north_m_s2 == pytest.approx(0.0)
+
+
+def test_horizontal_cylinder_refuses_non_unit_axis_and_interior_observation() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 2.0, float("nan"), 0.0, -2_000.0)
+    with pytest.raises(ValueError, match="radius"):
+        HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 0.0, 1.0, 0.0, -2_000.0)
+    with pytest.raises(ValueError, match="entirely below"):
+        HorizontalCylinderDensityContrast(0.0, 0.0, 2.0, 2.0, 1.0, 0.0, -2_000.0)
+    with pytest.raises(ValueError, match="unit vector"):
+        HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 2.0, 2.0, 0.0, -2_000.0)
+    with pytest.raises(ValueError, match="non-zero"):
+        HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 2.0, 1.0, 0.0, 0.0)
+    target = HorizontalCylinderDensityContrast(0.0, 0.0, 10.0, 2.0, 1.0, 0.0, -2_000.0)
+    with pytest.raises(ValueError, match="outside"):
+        horizontal_cylinder_gravity_anomaly(target, ObservationPoint(0.0, 0.0, 10.0))
