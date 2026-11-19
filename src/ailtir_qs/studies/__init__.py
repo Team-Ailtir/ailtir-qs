@@ -1,6 +1,6 @@
 """Synthetic study plans and observation generators."""
 
-from qsl_platform.studies.synthetic import (
+from ailtir_qs.studies.synthetic import (
     GridSurveyDesign,
     SyntheticNoiseModel,
     SyntheticObservation,

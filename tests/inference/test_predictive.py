@@ -6,7 +6,7 @@ from math import erf, sqrt
 import numpy as np
 import pytest
 
-from qsl_platform.inference import (
+from ailtir_qs.inference import (
     DiscreteTargetPrior,
     GaussianNuisancePrior,
     InversionAssumptions,
@@ -16,12 +16,12 @@ from qsl_platform.inference import (
     score_posterior_predictive,
     split_maximum_north_line,
 )
-from qsl_platform.physics import (
+from ailtir_qs.physics import (
     PointAnomalousMass,
     SphereDensityContrast,
     point_mass_gravity_anomaly,
 )
-from qsl_platform.studies import (
+from ailtir_qs.studies import (
     GridSurveyDesign,
     SyntheticNoiseModel,
     SyntheticObservation,

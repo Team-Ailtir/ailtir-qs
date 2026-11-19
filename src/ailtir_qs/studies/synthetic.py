@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from math import isfinite
 from random import Random
 
-from qsl_platform.physics import ObservationPoint, SphereDensityContrast, sphere_gravity_anomaly
+from ailtir_qs.physics import ObservationPoint, SphereDensityContrast, sphere_gravity_anomaly
 
 
 @dataclass(frozen=True, slots=True)

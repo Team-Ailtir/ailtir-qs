@@ -1,4 +1,4 @@
-# QSL platform agent contract
+# Ailtir QS agent contract
 
 ## Purpose
 
@@ -92,6 +92,6 @@ uv run mdformat --check AGENTS.md README.md CONTRIBUTING.md SECURITY.md docs/*.m
 uv run yamllint .github .pre-commit-config.yaml
 uv run pip-audit
 uv build
-docker build --tag qsl-platform:local .
-docker run --rm qsl-platform:local --version
+docker build --tag ailtir-qs:local .
+docker run --rm ailtir-qs:local --version
 ```

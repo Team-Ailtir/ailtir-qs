@@ -4,7 +4,7 @@ from math import pi
 
 import pytest
 
-from qsl_platform.physics.gravity import (
+from ailtir_qs.physics.gravity import (
     GRAVITATIONAL_CONSTANT_M3_KG_S2,
     HorizontalCylinderDensityContrast,
     ObservationPoint,

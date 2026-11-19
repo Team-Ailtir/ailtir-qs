@@ -10,7 +10,7 @@ from pathlib import Path
 from random import Random
 from statistics import fmean, stdev
 
-from qsl_platform.inference import (
+from ailtir_qs.inference import (
     GaussianNuisancePrior,
     InversionAssumptions,
     PredictiveScore,
@@ -20,18 +20,18 @@ from qsl_platform.inference import (
     score_posterior_predictive,
     split_maximum_north_line,
 )
-from qsl_platform.physics import (
+from ailtir_qs.physics import (
     HorizontalCylinderDensityContrast,
     ObservationPoint,
     horizontal_cylinder_gravity_anomaly,
 )
-from qsl_platform.studies.bundles import write_content_addressed_payload
-from qsl_platform.studies.design_sweep import (
+from ailtir_qs.studies.bundles import write_content_addressed_payload
+from ailtir_qs.studies.design_sweep import (
     SyntheticSweepPlan,
     canonical_target_prior,
     wilson_interval_95,
 )
-from qsl_platform.studies.synthetic import GridSurveyDesign, SyntheticObservation
+from ailtir_qs.studies.synthetic import GridSurveyDesign, SyntheticObservation
 
 CLAIM_BOUNDARY = "synthetic_conditional_not_finite_tunnel_field_evidence"
 DIAGONAL_COMPONENT = 1.0 / sqrt(2.0)

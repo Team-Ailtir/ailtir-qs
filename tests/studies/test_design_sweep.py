@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from qsl_platform.studies.design_sweep import (
+from ailtir_qs.studies.design_sweep import (
     SyntheticSweepPlan,
     canonical_target_prior,
     expand_sweep_cells,

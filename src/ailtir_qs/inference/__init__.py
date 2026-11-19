@@ -1,6 +1,6 @@
 """Bayesian inversion with explicit scientific assumptions."""
 
-from qsl_platform.inference.discrete import (
+from ailtir_qs.inference.discrete import (
     DiscreteInversionResult,
     DiscreteTargetPrior,
     GaussianNuisancePrior,
@@ -8,7 +8,7 @@ from qsl_platform.inference.discrete import (
     PosteriorMarginal,
     invert_point_anomalous_mass,
 )
-from qsl_platform.inference.predictive import (
+from ailtir_qs.inference.predictive import (
     PosteriorPredictivePoint,
     PosteriorPredictiveResult,
     PredictionRequest,

@@ -3,11 +3,11 @@ build-backend = "hatchling.build"
 requires = [ "hatchling>=1.28" ]
 
 [project]
-name = "qsl-platform"
+name = "ailtir-qs"
 version = "0.1.0"
 description = "Auditable quantum-gravity survey modelling and experimental design"
 readme = "README.md"
-authors = [ { name = "QSL platform contributors" } ]
+authors = [ { name = "Ailtir QS contributors" } ]
 requires-python = ">=3.13,<3.16"
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
@@ -21,7 +21,7 @@ dependencies = [
   "numpy>=2.3",
   "scipy>=1.16",
 ]
-scripts.qsl-platform = "qsl_platform.cli:main"
+scripts.ailtir-qs = "ailtir_qs.cli:main"
 
 [dependency-groups]
 dev = [
@@ -48,7 +48,7 @@ build.targets.sdist.include = [
   "/src",
   "/tests",
 ]
-build.targets.wheel.only-include = [ "src/qsl_platform" ]
+build.targets.wheel.only-include = [ "src/ailtir_qs" ]
 build.targets.wheel.sources = [ "src" ]
 
 [tool.ruff]
@@ -69,14 +69,14 @@ ini_options.testpaths = [ "tests" ]
 ini_options.addopts = [
   "--strict-config",
   "--strict-markers",
-  "--cov=qsl_platform",
+  "--cov=ailtir_qs",
   "--cov-branch",
   "--cov-report=term-missing",
   "--cov-fail-under=90",
 ]
 
 [tool.coverage]
-run.source = [ "qsl_platform" ]
+run.source = [ "ailtir_qs" ]
 run.branch = true
 report.exclude_also = [ "if __name__ == .__main__.:", "if TYPE_CHECKING:" ]
 report.skip_covered = true

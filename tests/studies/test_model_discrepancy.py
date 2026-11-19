@@ -6,18 +6,18 @@ from pathlib import Path
 
 import pytest
 
-from qsl_platform.physics import (
+from ailtir_qs.physics import (
     HorizontalCylinderDensityContrast,
     ObservationPoint,
     horizontal_cylinder_gravity_anomaly,
 )
-from qsl_platform.physics.gravity import GRAVITATIONAL_CONSTANT_M3_KG_S2
-from qsl_platform.studies.design_sweep import (
+from ailtir_qs.physics.gravity import GRAVITATIONAL_CONSTANT_M3_KG_S2
+from ailtir_qs.studies.design_sweep import (
     SyntheticSweepPlan,
     expand_sweep_cells,
     stable_realization_seed,
 )
-from qsl_platform.studies.model_discrepancy import (
+from ailtir_qs.studies.model_discrepancy import (
     CylinderStressPlan,
     expand_cylinder_stress_cells,
     run_cylinder_stress,

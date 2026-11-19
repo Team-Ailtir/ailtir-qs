@@ -8,15 +8,15 @@ import subprocess
 from collections.abc import Sequence
 from pathlib import Path
 
-from qsl_platform import __version__
-from qsl_platform.physics import ObservationPoint, SphereDensityContrast, sphere_gravity_anomaly
+from ailtir_qs import __version__
+from ailtir_qs.physics import ObservationPoint, SphereDensityContrast, sphere_gravity_anomaly
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the command-line parser."""
 
     parser = argparse.ArgumentParser(
-        prog="qsl-platform",
+        prog="ailtir-qs",
         description="Auditable quantum-gravity survey modelling and experimental design.",
     )
     parser.add_argument("--version", action="version", version=__version__)
@@ -37,13 +37,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sweep.add_argument("--code-identity")
     sweep.add_argument("--realizations", type=int, default=100)
-    sweep.add_argument("--output-root", type=Path, default=Path("outputs/qsl-synthetic"))
+    sweep.add_argument("--output-root", type=Path, default=Path("outputs/ailtir-qs-synthetic"))
     stress = subparsers.add_parser(
         "cylinder-stress", help="run the infinite-cylinder model-discrepancy stress study"
     )
     stress.add_argument("--code-identity")
     stress.add_argument("--realizations", type=int, default=100)
-    stress.add_argument("--output-root", type=Path, default=Path("outputs/qsl-cylinder-stress"))
+    stress.add_argument(
+        "--output-root", type=Path, default=Path("outputs/ailtir-qs-cylinder-stress")
+    )
+    meeting = subparsers.add_parser(
+        "meeting-package", help="package authenticated studies for the UCC discussion"
+    )
+    meeting.add_argument("--code-identity")
+    meeting.add_argument("--matched-bundle", type=Path, required=True)
+    meeting.add_argument("--stress-bundle", type=Path, required=True)
+    meeting.add_argument("--output-root", type=Path, default=Path("outputs/ailtir-qs-ucc-meeting"))
     return parser
 
 
@@ -105,7 +114,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         )
     elif arguments.command == "synthetic-study":
-        from qsl_platform.studies.design_sweep import (
+        from ailtir_qs.studies.design_sweep import (
             SyntheticSweepPlan,
             run_synthetic_sweep,
             write_content_addressed_bundle,
@@ -129,8 +138,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         )
     elif arguments.command == "cylinder-stress":
-        from qsl_platform.studies.design_sweep import SyntheticSweepPlan
-        from qsl_platform.studies.model_discrepancy import (
+        from ailtir_qs.studies.design_sweep import SyntheticSweepPlan
+        from ailtir_qs.studies.model_discrepancy import (
             CylinderStressPlan,
             run_cylinder_stress,
             write_cylinder_stress_bundle,
@@ -150,6 +159,24 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "bundle_directory": str(destination),
                     "claim_boundary": "synthetic_conditional_not_finite_tunnel_field_evidence",
                     "study_lane": "synthetic_model_discrepancy_stress",
+                },
+                sort_keys=True,
+            )
+        )
+    elif arguments.command == "meeting-package":
+        from ailtir_qs.reporting import build_meeting_package
+
+        destination = build_meeting_package(
+            arguments.matched_bundle,
+            arguments.stress_bundle,
+            arguments.output_root,
+            _verified_git_identity(arguments.code_identity),
+        )
+        print(
+            json.dumps(
+                {
+                    "bundle_directory": str(destination),
+                    "claim_boundary": "synthetic_meeting_evidence_not_qsl_field_performance",
                 },
                 sort_keys=True,
             )

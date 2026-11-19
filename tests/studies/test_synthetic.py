@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from qsl_platform.physics import SphereDensityContrast
-from qsl_platform.studies import (
+from ailtir_qs.physics import SphereDensityContrast
+from ailtir_qs.studies import (
     GridSurveyDesign,
     SyntheticNoiseModel,
     generate_sphere_observations,

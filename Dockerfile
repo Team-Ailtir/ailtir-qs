@@ -17,15 +17,15 @@ RUN uv build --wheel --out-dir /dist
 
 FROM python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90 AS runtime
 
-RUN groupadd --system qsl \
-    && useradd --system --gid qsl --create-home qsl
+RUN groupadd --system ailtir \
+    && useradd --system --gid ailtir --create-home ailtir
 
 COPY --from=builder /dist/*.whl /tmp/
 RUN python -m pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore /tmp/*.whl \
     && rm /tmp/*.whl
 
-USER qsl
+USER ailtir
 
-ENTRYPOINT ["qsl-platform"]
+ENTRYPOINT ["ailtir-qs"]
 CMD ["--version"]
 

@@ -1,6 +1,6 @@
 """Reference Newtonian forward models."""
 
-from qsl_platform.physics.gravity import (
+from ailtir_qs.physics.gravity import (
     GravityVector,
     HorizontalCylinderDensityContrast,
     ObservationPoint,

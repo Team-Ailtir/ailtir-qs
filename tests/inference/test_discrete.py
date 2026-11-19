@@ -5,18 +5,18 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from qsl_platform.inference import (
+from ailtir_qs.inference import (
     DiscreteTargetPrior,
     GaussianNuisancePrior,
     InversionAssumptions,
     invert_point_anomalous_mass,
 )
-from qsl_platform.physics import (
+from ailtir_qs.physics import (
     PointAnomalousMass,
     SphereDensityContrast,
     point_mass_gravity_anomaly,
 )
-from qsl_platform.studies import (
+from ailtir_qs.studies import (
     GridSurveyDesign,
     SyntheticNoiseModel,
     generate_sphere_observations,

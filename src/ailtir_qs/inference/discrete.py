@@ -10,8 +10,8 @@ from typing import Literal
 import numpy as np
 import numpy.typing as npt
 
-from qsl_platform.physics import PointAnomalousMass, point_mass_gravity_anomaly
-from qsl_platform.studies.synthetic import SyntheticObservation
+from ailtir_qs.physics import PointAnomalousMass, point_mass_gravity_anomaly
+from ailtir_qs.studies.synthetic import SyntheticObservation
 
 FloatArray = npt.NDArray[np.float64]
 

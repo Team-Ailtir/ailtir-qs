@@ -11,15 +11,15 @@ import numpy as np
 import numpy.typing as npt
 from scipy.special import ndtr
 
-from qsl_platform.inference.discrete import (
+from ailtir_qs.inference.discrete import (
     DiscreteInversionResult,
     DiscreteTargetPrior,
     GaussianNuisancePrior,
     InversionAssumptions,
     invert_point_anomalous_mass,
 )
-from qsl_platform.physics import ObservationPoint, point_mass_gravity_anomaly
-from qsl_platform.studies.synthetic import SyntheticObservation
+from ailtir_qs.physics import ObservationPoint, point_mass_gravity_anomaly
+from ailtir_qs.studies.synthetic import SyntheticObservation
 
 FloatArray = npt.NDArray[np.float64]
 
