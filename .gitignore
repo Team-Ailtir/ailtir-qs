@@ -1,0 +1,16 @@
+/.venv/
+/workbench/
+/data/
+/outputs/
+/artifacts/
+/dist/
+/build/
+*.egg-info/
+__pycache__/
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env
+

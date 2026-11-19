@@ -1,0 +1,74 @@
+# Quantum gravity survey platform
+
+An auditable, uncertainty-aware platform for designing and interpreting subsurface gravity surveys.
+
+The immediate use case is a potential collaboration around University College Cork's publicly
+announced Quantum Sensing Laboratory. Public sources describe a planned SQUID-readout quantum
+gravimeter for subsurface geo-engineering, but do not establish its achieved sensitivity,
+architecture, field performance, or calibration corpus. This repository therefore separates what
+can be built from public physics today from the measurements and instrument facts a partner must
+supply later.
+
+No partnership with UCC is claimed.
+
+## The product loop
+
+```text
+target geometry and density
+        ↓
+Newtonian gravity / gravity-gradient model
+        ↓
+instrument and environmental observation model
+        ↓
+measurements → Bayesian inversion → posterior target hypotheses
+        ↑                              ↓
+real-result audit ← recommended next measurement / survey design
+```
+
+The intended commercial output is decision support: which target classes remain plausible, what a
+survey can detect under declared conditions, and which next observation is worth collecting. A
+simulated detection floor is never presented as a field guarantee.
+
+## What public evidence enables
+
+- Analytic forward models for cavities, tunnels, shafts, and other density contrasts.
+- Synthetic recovery and non-identifiability studies.
+- Survey geometry, spacing, repeat, and dwell-time sensitivity studies.
+- Use of public geology, terrain, borehole, karst, magnetic, and electromagnetic data as declared
+  priors or covariates.
+- A precise instrument and calibration-data contract for the UCC discussion.
+
+Public Tellus measurements are not QSL gravimeter measurements and are not calibration data.
+
+## What remains unknown
+
+The public record does not yet establish whether the QSL instrument is a gravimeter, a gravity
+gradiometer, or both; its proof-mass and SQUID transfer architecture; achieved noise spectrum;
+bandwidth; drift; tilt and vibration response; settling time; operating cadence; or field-ready
+cryogenic requirements. It also does not expose paired raw measurements over independently known
+subsurface targets.
+
+Those are explicit inputs to the platform rather than values the software will invent. See the
+[instrument input contract](docs/instrument-input-contract.md) and
+[calibration pilot](docs/calibration-pilot.md).
+
+## Build order
+
+1. Source and instrument contracts with exact provenance and unknown-state support.
+1. Unit-tested gravity and gravity-gradient reference models.
+1. Synthetic Bayesian recovery and identifiability studies.
+1. Conditional detection envelopes and optimal survey design.
+1. Meeting-ready executable report and commercial pilot specification.
+1. Calibrated predictor after paired measurements arrive.
+1. Active survey agent after the oracle and real-result audit are validated.
+
+## Development
+
+```sh
+uv sync --locked --all-groups
+uv run qsl-platform --version
+uv run pytest
+```
+
+Python 3.13 is used for development; 3.13 through 3.15 are supported. Local inputs, generated
+results, private plans, and meeting notes remain gitignored.
