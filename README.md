@@ -31,7 +31,8 @@ simulated detection floor is never presented as a field guarantee.
 
 ## What public evidence enables
 
-- Analytic forward models for cavities, tunnels, shafts, and other density contrasts.
+- Analytic forward models for idealized spherical cavities and infinite horizontal tunnels, with
+  further target geometries added only when a current use case requires them.
 - Synthetic recovery and non-identifiability studies.
 - Survey geometry, spacing, repeat, and dwell-time sensitivity studies.
 - Use of public geology, terrain, borehole, karst, magnetic, and electromagnetic data as declared

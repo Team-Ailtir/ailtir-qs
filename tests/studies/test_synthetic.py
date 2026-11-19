@@ -41,6 +41,18 @@ def test_generator_preserves_deployment_and_repeat_nesting() -> None:
     )
 
 
+def test_technical_repeats_receive_independent_white_noise_draws() -> None:
+    design = GridSurveyDesign(0.0, 0.0, 10.0, 10.0, 1, 2)
+    noise = SyntheticNoiseModel(1e-9, 0.0)
+
+    observations = generate_sphere_observations(target=None, design=design, noise=noise, seed=42)
+    same_point = [row for row in observations if row.point_index == 0]
+
+    assert len(same_point) == 2
+    assert same_point[0].white_noise_m_s2 != same_point[1].white_noise_m_s2
+    assert same_point[0].deployment_offset_m_s2 == same_point[1].deployment_offset_m_s2
+
+
 def test_generator_is_seeded_and_supports_no_target_hypothesis() -> None:
     design = GridSurveyDesign(0.0, 0.0, 10.0, 10.0, 1, 1)
     noise = SyntheticNoiseModel(1e-9, 1e-10)
