@@ -13,7 +13,9 @@ def test_version_is_exposed() -> None:
 
 
 def test_cli_has_stable_identity() -> None:
-    assert build_parser().prog == "ailtir-qs"
+    parser = build_parser()
+    assert parser.prog == "ailtir-qs"
+    assert parser.parse_args(["observable-value-study"]).command == "observable-value-study"
     assert main([]) == 0
 
 

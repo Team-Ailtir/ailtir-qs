@@ -46,6 +46,14 @@ def build_parser() -> argparse.ArgumentParser:
     stress.add_argument(
         "--output-root", type=Path, default=Path("outputs/ailtir-qs-cylinder-stress")
     )
+    observable = subparsers.add_parser(
+        "observable-value-study",
+        help="run the frozen synthetic acquisition-package comparison",
+    )
+    observable.add_argument("--code-identity")
+    observable.add_argument(
+        "--output-root", type=Path, default=Path("outputs/ailtir-qs-observable-value")
+    )
     meeting = subparsers.add_parser(
         "meeting-package", help="package authenticated studies for the UCC discussion"
     )
@@ -159,6 +167,36 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "bundle_directory": str(destination),
                     "claim_boundary": "synthetic_conditional_not_finite_tunnel_field_evidence",
                     "study_lane": "synthetic_model_discrepancy_stress",
+                },
+                sort_keys=True,
+            )
+        )
+    elif arguments.command == "observable-value-study":
+        from ailtir_qs.studies.observable_study import (
+            run_observable_value_study,
+            verify_observable_value_bundle,
+            write_observable_value_bundle,
+        )
+        from ailtir_qs.studies.observable_value import (
+            EXPECTED_SCIENTIFIC_PLAN_SHA256,
+            canonical_observable_value_plan,
+        )
+
+        observable_plan = canonical_observable_value_plan(
+            _verified_git_identity(arguments.code_identity)
+        )
+        destination = write_observable_value_bundle(
+            run_observable_value_study(observable_plan), arguments.output_root
+        )
+        verify_observable_value_bundle(destination, EXPECTED_SCIENTIFIC_PLAN_SHA256)
+        print(
+            json.dumps(
+                {
+                    "bundle_directory": str(destination),
+                    "claim_boundary": (
+                        "synthetic_matched_observable_value_not_qsl_field_performance"
+                    ),
+                    "scientific_plan_sha256": EXPECTED_SCIENTIFIC_PLAN_SHA256,
                 },
                 sort_keys=True,
             )
