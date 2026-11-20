@@ -136,6 +136,27 @@ class GravityVector:
         return sqrt(self.east_m_s2**2 + self.north_m_s2**2 + self.down_m_s2**2)
 
 
+@dataclass(frozen=True, slots=True)
+class GravityGradientTensor:
+    """Spatial derivatives ``∂g_i/∂x_j`` in s⁻² with ordered END axes."""
+
+    east_east_per_s2: float
+    east_north_per_s2: float
+    east_down_per_s2: float
+    north_east_per_s2: float
+    north_north_per_s2: float
+    north_down_per_s2: float
+    down_east_per_s2: float
+    down_north_per_s2: float
+    down_down_per_s2: float
+
+    @property
+    def trace_per_s2(self) -> float:
+        """Return ``T_ee + T_nn + T_dd`` in s⁻²."""
+
+        return self.east_east_per_s2 + self.north_north_per_s2 + self.down_down_per_s2
+
+
 def sphere_gravity_anomaly(
     target: SphereDensityContrast, observation: ObservationPoint
 ) -> GravityVector:
@@ -179,6 +200,46 @@ def point_mass_gravity_anomaly(
         east_m_s2=scale * east * inverse_distance_cubed,
         north_m_s2=scale * north * inverse_distance_cubed,
         down_m_s2=scale * down * inverse_distance_cubed,
+    )
+
+
+def point_mass_gravity_gradient(
+    target: PointAnomalousMass, observation: ObservationPoint
+) -> GravityGradientTensor:
+    """Return ``T_ij = ∂g_i/∂x_j`` for a point anomalous mass in END coordinates."""
+
+    displacement = (
+        target.center_east_m - observation.east_m,
+        target.center_north_m - observation.north_m,
+        target.center_down_m - observation.down_m,
+    )
+    distance_squared = sum(value**2 for value in displacement)
+    if distance_squared == 0.0:
+        raise ValueError("observation cannot coincide with the point anomalous mass")
+    inverse_distance_cubed = distance_squared ** (-1.5)
+    inverse_distance_fifth = distance_squared ** (-2.5)
+    scale = GRAVITATIONAL_CONSTANT_M3_KG_S2 * target.anomalous_mass_kg
+
+    def component(first: int, second: int) -> float:
+        identity = 1.0 if first == second else 0.0
+        return float(
+            scale
+            * (
+                3.0 * displacement[first] * displacement[second] * inverse_distance_fifth
+                - identity * inverse_distance_cubed
+            )
+        )
+
+    return GravityGradientTensor(
+        east_east_per_s2=component(0, 0),
+        east_north_per_s2=component(0, 1),
+        east_down_per_s2=component(0, 2),
+        north_east_per_s2=component(1, 0),
+        north_north_per_s2=component(1, 1),
+        north_down_per_s2=component(1, 2),
+        down_east_per_s2=component(2, 0),
+        down_north_per_s2=component(2, 1),
+        down_down_per_s2=component(2, 2),
     )
 
 

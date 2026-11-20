@@ -12,8 +12,104 @@ from ailtir_qs.physics.gravity import (
     SphereDensityContrast,
     horizontal_cylinder_gravity_anomaly,
     point_mass_gravity_anomaly,
+    point_mass_gravity_gradient,
     sphere_gravity_anomaly,
 )
+
+
+def _finite_difference_gradient(
+    target: PointAnomalousMass, point: ObservationPoint, axis: str, step_m: float = 1e-4
+) -> tuple[float, float, float]:
+    offsets = {
+        "east": (step_m, 0.0, 0.0),
+        "north": (0.0, step_m, 0.0),
+        "down": (0.0, 0.0, step_m),
+    }
+    east, north, down = offsets[axis]
+    plus = point_mass_gravity_anomaly(
+        target,
+        ObservationPoint(point.east_m + east, point.north_m + north, point.down_m + down),
+    )
+    minus = point_mass_gravity_anomaly(
+        target,
+        ObservationPoint(point.east_m - east, point.north_m - north, point.down_m - down),
+    )
+    scale = 1.0 / (2.0 * step_m)
+    return (
+        (plus.east_m_s2 - minus.east_m_s2) * scale,
+        (plus.north_m_s2 - minus.north_m_s2) * scale,
+        (plus.down_m_s2 - minus.down_m_s2) * scale,
+    )
+
+
+def test_point_mass_gradient_axis_sign_trace_and_inverse_cube_scaling() -> None:
+    positive = PointAnomalousMass(0.0, 0.0, 10.0, 70_000.0)
+    negative = PointAnomalousMass(0.0, 0.0, 10.0, -70_000.0)
+    point = ObservationPoint(0.0, 0.0)
+
+    positive_tensor = point_mass_gravity_gradient(positive, point)
+    negative_tensor = point_mass_gravity_gradient(negative, point)
+    deeper_tensor = point_mass_gravity_gradient(PointAnomalousMass(0.0, 0.0, 20.0, 70_000.0), point)
+
+    assert positive_tensor.down_down_per_s2 > 0.0
+    assert positive_tensor.east_east_per_s2 < 0.0
+    assert positive_tensor.north_north_per_s2 < 0.0
+    assert negative_tensor.down_down_per_s2 == pytest.approx(-positive_tensor.down_down_per_s2)
+    assert positive_tensor.trace_per_s2 == pytest.approx(0.0, abs=1e-24)
+    assert deeper_tensor.down_down_per_s2 == pytest.approx(positive_tensor.down_down_per_s2 / 8.0)
+
+
+def test_point_mass_gradient_matches_finite_differences_and_tensor_symmetry() -> None:
+    target = PointAnomalousMass(3.0, -4.0, 11.0, -70_000.0)
+    point = ObservationPoint(-2.0, 1.0, -0.5)
+    tensor = point_mass_gravity_gradient(target, point)
+
+    derivative_east = _finite_difference_gradient(target, point, "east")
+    derivative_north = _finite_difference_gradient(target, point, "north")
+    derivative_down = _finite_difference_gradient(target, point, "down")
+    expected = (
+        tensor.east_east_per_s2,
+        tensor.north_east_per_s2,
+        tensor.down_east_per_s2,
+        tensor.east_north_per_s2,
+        tensor.north_north_per_s2,
+        tensor.down_north_per_s2,
+        tensor.east_down_per_s2,
+        tensor.north_down_per_s2,
+        tensor.down_down_per_s2,
+    )
+    assert (*derivative_east, *derivative_north, *derivative_down) == pytest.approx(
+        expected, rel=1e-9, abs=1e-20
+    )
+    assert tensor.east_north_per_s2 == pytest.approx(tensor.north_east_per_s2)
+    assert tensor.east_down_per_s2 == pytest.approx(tensor.down_east_per_s2)
+    assert tensor.north_down_per_s2 == pytest.approx(tensor.down_north_per_s2)
+
+
+def test_point_mass_gradient_preserves_translation_and_east_north_permutation() -> None:
+    target = PointAnomalousMass(4.0, -2.0, 12.0, -70_000.0)
+    point = ObservationPoint(-3.0, 5.0, -1.0)
+    original = point_mass_gravity_gradient(target, point)
+    translated = point_mass_gravity_gradient(
+        PointAnomalousMass(14.0, -22.0, 15.0, -70_000.0),
+        ObservationPoint(7.0, -15.0, 2.0),
+    )
+    swapped = point_mass_gravity_gradient(
+        PointAnomalousMass(-2.0, 4.0, 12.0, -70_000.0),
+        ObservationPoint(5.0, -3.0, -1.0),
+    )
+
+    assert translated == original
+    assert swapped.east_east_per_s2 == pytest.approx(original.north_north_per_s2)
+    assert swapped.north_north_per_s2 == pytest.approx(original.east_east_per_s2)
+    assert swapped.east_down_per_s2 == pytest.approx(original.north_down_per_s2)
+    assert swapped.north_down_per_s2 == pytest.approx(original.east_down_per_s2)
+
+
+def test_point_mass_gradient_refuses_source_coincidence() -> None:
+    target = PointAnomalousMass(1.0, 2.0, 3.0, -1.0)
+    with pytest.raises(ValueError, match="coincide"):
+        point_mass_gravity_gradient(target, ObservationPoint(1.0, 2.0, 3.0))
 
 
 def test_point_mass_matches_sphere_exterior_response() -> None:
