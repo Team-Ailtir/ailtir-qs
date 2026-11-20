@@ -132,27 +132,6 @@ scoring.
 
 Generated results remain gitignored by repository policy.
 
-## Required calibration data
-
-A field-calibrated predictor requires:
-
-- the measured observable: acceleration, component, gradient, or tensor;
-- transfer calibration from raw sensor output to SI units;
-- noise spectrum, Allan deviation, bandwidth, filtering, timestamps, and settling time;
-- drift, scale, relocation, tilt, vibration, magnetic, temperature, and pressure response;
-- independently characterized targets and matched controls;
-- independent deployments, raw outputs, corrections, exclusions, and failed acquisitions;
-- conventional measurements for comparison;
-- rights to use measurements, derived parameters, simulations, and trained models.
-
-Until these exist, the software produces conditional synthetic results—not field detection claims,
-certified non-detection, or a reusable calibrated predictor.
-
-See the [instrument contract](docs/instrument-input-contract.md),
-[calibration pilot](docs/calibration-pilot.md), [public-data contract](docs/public-data-contract.md),
-[synthetic study contract](docs/synthetic-study-contract.md), and
-[UCC meeting brief](docs/ucc-meeting-brief.md).
-
 ## Run
 
 Development uses CPython 3.13 and supports versions 3.13 through 3.15.
