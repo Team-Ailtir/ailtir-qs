@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This repository builds an experimentally calibrated, uncertainty-aware platform for quantum gravity
-surveying. It connects subsurface target hypotheses to gravity observations, instrument response,
-inversion, survey design, and eventually prospective decisions.
+This repository builds an experimentally calibrated, uncertainty-aware platform for gravity surveys
+made with quantum sensors. It connects subsurface target hypotheses to gravity observations,
+instrument response, inversion, survey design, and eventually prospective decisions.
 
 ## Repository state
 

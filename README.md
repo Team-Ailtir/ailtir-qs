@@ -87,10 +87,48 @@ flowchart LR
 At SNR 5, every tested cylinder target is detected, but held-out coverage under the wrong point-mass
 geometry falls to 33–80%. Detection and physical-model validity must therefore be tested separately.
 
+### Which additional measurements help?
+
+A paired synthetic study added one acquisition package to the same surface `g_d` baseline. A
+package is listed at the smallest tested channel SNR where both joint-state log score and sealed-line
+latent-`g_d` RMSE improved with paired 95% intervals excluding zero. The threshold was the same for
+baseline SNR 2 and 5.
+
+| Additional package | Minimum tested channel SNR | Reference noise ceiling | Held-out RMSE reduction | Horizontal-error reduction | Main ambiguity constrained |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Horizontal acceleration `g_e`, `g_n` | 1 | ≤1.67 µGal/component | 17% | 27–38% | Lateral position |
+| Cross-gradients `T_ed`, `T_nd` | 2 | ≤2.01 E/component | 26–27% | 34–47% | Lateral position and depth |
+| Vertical gradient `T_dd` | 5 | ≤1.87 E | 28–33% | 41–47% | Depth and anomalous mass |
+| Second-plane `g_d` at 1 m above reference | 2 | ≤1.93 µGal | 8–11% | 7–12% | Depth and anomalous mass |
+
+Noise ceilings are conditional on a `-70,000 kg` point anomalous mass at 10 m depth and the declared
+9×9 grid. `1 µGal = 10⁻⁸ m/s²`; `1 E = 10⁻⁹ s⁻²`. The percentages describe matched-model synthetic
+improvement in predicting a noiseless held-out field, not UCC sensitivity or field accuracy. Each
+package has a different scalar measurement count and acquisition burden, so this is not an intrinsic
+sensor-technology ranking.
+
 Source bundle identities:
 
 - Matched model: `9e5f1c8bef84a629d9901b72650272499925f91baf17a9cbc6654850849964fb`
 - Geometry mismatch: `a39619d14109d02fc1b14e1de51e33a96b8e42de898649765e06aa3ca2746254`
+- Observable value: `47ef1f898a7d3936ded3e25010693854722ef055be2fefc232b24a3a45bdfcd3`
+
+### Commercial implication
+
+- Independent physical observables can constrain target properties that one gravity channel leaves
+  ambiguous.
+- This can improve any downstream predictor, including a strong general model, because model capacity
+  cannot reconstruct independent physical information that was never measured.
+- Paired sensor outputs, independently established subsurface truth, and measured model discrepancy
+  can turn those observables into a reusable prediction and evaluation oracle.
+- Prospective audits can compound the asset by recording where predictions succeed, fail, or remain
+  unresolved.
+- The defensible asset is the calibrated dataset, acquisition operation, interpretation knowledge,
+  prospective evidence, and commercial rights—not the public equations or synthetic sweep.
+
+No comparison with a state-of-the-art external predictor has been run. Such a claim requires named
+baselines and a prospectively sealed field dataset with matched inputs, budgets, and calibration
+scoring.
 
 Generated results remain gitignored by repository policy.
 
@@ -135,6 +173,9 @@ uv run ailtir-qs synthetic-study \
 uv run ailtir-qs cylinder-stress \
   --code-identity "$(git rev-parse HEAD)" \
   --realizations 100
+
+uv run ailtir-qs observable-value-study \
+  --code-identity "$(git rev-parse HEAD)"
 ```
 
 Scientific commands require a clean Git checkout and bind outputs to its revision.

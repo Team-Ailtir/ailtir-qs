@@ -20,10 +20,29 @@ not claim UCC instrument performance or a partnership.
   discrete posterior and reporting structural radius-density ambiguity.
 - A content-addressed design sweep over grid spacing, deployments, synthetic signal-to-noise ratio,
   and target position.
+- A paired observable-value sweep over acceleration components, gradient components, and a second
+  observation height, with complete horizontal-location holdout and channel-specific SI noise.
 - Instrument, metadata, calibration, public-data, and commercial-pilot contracts.
 
 Every synthetic artifact is labeled `SYNTHETIC_CONDITIONAL`, meaning conditional on the declared
 forward and noise models and not evidence of QSL field performance.
+
+## Candidate measurements to discuss
+
+The table gives the smallest tested added-channel SNR that improved both joint-state log score and
+sealed-line latent-field RMSE across baseline SNR 2 and 5. Noise ceilings use the synthetic reference
+target (`-70,000 kg` at 10 m depth), not UCC performance.
+
+| Candidate package | Minimum tested SNR | Conditional noise ceiling | Held-out RMSE reduction | Question for UCC |
+| --- | ---: | ---: | ---: | --- |
+| Horizontal acceleration `g_e`, `g_n` | 1 | 1.67 µGal/component | 17% | Can the system return registered horizontal components at or below this noise? |
+| Cross-gradients `T_ed`, `T_nd` | 2 | 2.01 E/component | 26–27% | Which off-diagonal gradient components are measured and in which frame? |
+| Vertical gradient `T_dd` | 5 | 1.87 E | 28–33% | Is a calibrated vertical gradient available at this noise? |
+| Second-height `g_d`, 1 m above reference | 2 | 1.93 µGal | 8–11% | Can the instrument repeat a registered line at controlled height? |
+
+These are acquisition packages with different scalar counts and operating burdens, not an intrinsic
+technology ranking. The first meeting should determine which are physically available, their actual
+noise spectra and covariance, and the cost of acquiring each.
 
 ## Inputs that plug into the model
 

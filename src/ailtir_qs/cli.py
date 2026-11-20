@@ -17,7 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(
         prog="ailtir-qs",
-        description="Auditable quantum-gravity survey modelling and experimental design.",
+        description="Auditable quantum-sensor gravity survey modelling and experimental design.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")

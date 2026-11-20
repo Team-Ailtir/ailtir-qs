@@ -5,7 +5,7 @@ requires = [ "hatchling>=1.28" ]
 [project]
 name = "ailtir-qs"
 version = "0.1.0"
-description = "Auditable quantum-gravity survey modelling and experimental design"
+description = "Auditable quantum-sensor gravity survey modelling and experimental design"
 readme = "README.md"
 authors = [ { name = "Ailtir QS contributors" } ]
 requires-python = ">=3.13,<3.16"
