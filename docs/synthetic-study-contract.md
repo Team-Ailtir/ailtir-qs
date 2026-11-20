@@ -24,8 +24,10 @@ engine does not invent one.
 - `M0`: no cavity; spatial background and deployment nuisance terms only.
 - `M1`: one negative spherical anomalous mass plus the same nuisance model.
 
-The initial observable is downward gravity anomaly in m/s². Gravity gradients remain a separate
-future model until the sensor architecture establishes that observable.
+The initial recovery lane remains limited to downward gravity anomaly in m/s². The separate
+[observable-value study](observable-value-study-contract.md) screens acceleration components,
+gradient components, and a second observation height under explicit synthetic assumptions; it does
+not promote any of them to an achieved instrument capability.
 
 ## Synthetic design axes
 
