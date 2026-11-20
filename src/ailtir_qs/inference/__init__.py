@@ -8,6 +8,21 @@ from ailtir_qs.inference.discrete import (
     PosteriorMarginal,
     invert_point_anomalous_mass,
 )
+from ailtir_qs.inference.multichannel import (
+    ChannelNoiseModel,
+    JointStatePosterior,
+    LatentPredictivePoint,
+    LatentPredictiveScore,
+    NuisanceDesign,
+    PreparedJointModel,
+    build_nuisance_design,
+    channel_key,
+    infer_prepared_joint_states,
+    marginal_gaussian_log_likelihoods,
+    predict_latent_responses,
+    prepare_joint_model,
+    score_latent_responses,
+)
 from ailtir_qs.inference.predictive import (
     PosteriorPredictivePoint,
     PosteriorPredictiveResult,
@@ -20,18 +35,31 @@ from ailtir_qs.inference.predictive import (
 )
 
 __all__ = [
+    "ChannelNoiseModel",
     "DiscreteInversionResult",
     "DiscreteTargetPrior",
     "GaussianNuisancePrior",
     "InversionAssumptions",
+    "JointStatePosterior",
+    "LatentPredictivePoint",
+    "LatentPredictiveScore",
+    "NuisanceDesign",
     "PosteriorMarginal",
     "PosteriorPredictivePoint",
     "PosteriorPredictiveResult",
     "PredictionRequest",
     "PredictiveScore",
+    "PreparedJointModel",
+    "build_nuisance_design",
+    "channel_key",
+    "infer_prepared_joint_states",
     "invert_point_anomalous_mass",
+    "marginal_gaussian_log_likelihoods",
+    "predict_latent_responses",
     "predict_point_anomalous_mass",
     "prediction_requests",
+    "prepare_joint_model",
+    "score_latent_responses",
     "score_posterior_predictive",
     "split_maximum_north_line",
 ]
